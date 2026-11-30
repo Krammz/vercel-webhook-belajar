@@ -1,1 +1,1 @@
-{"description":"Starter belajar Vercel + Discord Webhook dengan logika Jalur 2 dulu baru Jalur 1","name":"vercel-webhook-belajar","private":true,"scripts":{"dev":"vercel dev"},"type":"module","version":"1.0.0"}
+{"dependencies":{"discord-interactions":"^4.0.0"},"description":"Starter belajar Vercel + Discord Webhook dengan logika Jalur 2 dulu baru Jalur 1","name":"vercel-webhook-belajar","private":true,"scripts":{"dev":"vercel dev"},"type":"module","version":"1.0.0"}
