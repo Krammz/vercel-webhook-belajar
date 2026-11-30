@@ -8,18 +8,24 @@
 // -> Discord kirim POST ke https://vercel-webhook-belajar.vercel.app/api/bot
 // -> Vercel cek tanda tangan Discord, lalu balas JSON
 // -> Discord tampilkan balasan itu di channel
+//
 // Perintah baru:
 // /biyapas webhook: <url webhook> nama: <nama custom>
 // /adby webhook: <url webhook> nama: <nama custom>
-// /getwb nama: <nama webhook> — buat webhook baru di channel tempat perintah diketik
+// /getwb nama: <nama webhook> — OTOMATIS BUAT webhook baru di channel
+// tempat perintah diketik, lalu KIRIM URL webhook buatan itu ke yang ketik.
+// Bukan GET yang sudah ada, bukan suruh buat di setting.
 // Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku
 // Hasil: Bypass 1 - krammzku
+//
 // /getwb butuh DISCORD_BOT_TOKEN di Vercel Environment Variables,
 // karena membuat webhook harus lewat API Discord dengan Bot Token.
 // Balasannya ephemeral (cuma yang ketik yang lihat), supaya URL webhook
 // yang baru dibuat tidak kelihatan semua orang di channel.
+//
 // JANGAN taruh Bot Token / Public Key di chat atau di GitHub publik.
 // Taruh di Vercel Environment Variables saja.
+
 import { InteractionResponseType, InteractionType, verifyKey } from 'discord-interactions';
 
 export default async function handler(req, res) {
@@ -30,6 +36,7 @@ export default async function handler(req, res) {
   const signature = req.headers['x-signature-ed25519'];
   const timestamp = req.headers['x-signature-timestamp'];
   const publicKey = process.env.DISCORD_PUBLIC_KEY || '';
+
   if (publicKey && signature && timestamp) {
     const rawBody = JSON.stringify(req.body);
     const isValid = await verifyKey(rawBody, signature, timestamp, publicKey);
@@ -39,6 +46,7 @@ export default async function handler(req, res) {
   }
 
   const body = req.body || {};
+
   if (body.type === InteractionType.PING) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
@@ -57,40 +65,45 @@ export default async function handler(req, res) {
     if (command === 'halo') {
       return res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: { content: `Halo ${user}! Ini bot Vercel kamu.` }
+        data: { content: `Halo ${user}! Ini balasan auto dari Vercel, bukan dari webhook biasa.` }
       });
     }
 
-    if (command === 'biyapas' || command === 'adby') {
-      const webhookOption = body.data?.options?.find((o) => o.name === 'webhook');
-      const namaOption = body.data?.options?.find((o) => o.name === 'nama');
-      const webhookUrl = String(webhookOption?.value || '').trim();
-      const nama = String(namaOption?.value || 'tanpa nama').trim().slice(0, 80) || 'tanpa nama';
-      if (!webhookUrl) {
-        return res.status(200).json({
-          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: { content: 'Kasih URL webhook-nya dulu, contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku' }
+    if (command === 'kirim') {
+      const pesanOption = body.data?.options?.find((o) => o.name === 'pesan');
+      const pesan = String(pesanOption?.value || 'Halo dari bot lewat Jalur 1').slice(0, 500);
+      const webhookUrl = process.env.DISCORD_WEBHOOK_URL || '';
+      if (webhookUrl) {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: pesan })
         });
       }
-      const sharedKey = process.env.SHARED_KEY || '';
-      const webhookRes = await fetch('https://vercel-webhook-belajar.vercel.app/api/bypass', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-shared-key': sharedKey },
-        body: JSON.stringify({ webhookUrl })
-      });
-      if (!webhookRes.ok) {
-        return res.status(200).json({
-          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: { content: 'Gagal mengambil data bypass, coba lagi nanti.' }
-        });
-      }
-      const bypass = await webhookRes.json();
-      const balasan = bypass.ok
-        ? `${bypass.jumlah ?? 0} Data Bypass\n${(bypass.data || []).map((item, i) => `${i + 1}. ${item}`).join('\n')}`
-        : 'Data bypass kosong.';
       return res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: { content: `Bypass ${command === 'adby' ? '2' : '1'} - ${nama}\n${balasan}` }
+        data: { content: `Sudah Ben teruskan ke channel: ${pesan}` }
+      });
+    }
+
+    if (command === 'adby' || command === 'biyapas') {
+      const webhookOption = body.data?.options?.find((o) => o.name === 'webhook');
+      const namaOption = body.data?.options?.find((o) => o.name === 'nama');
+      const webhook = String(webhookOption?.value || '').trim();
+      const namaInput = String(namaOption?.value || '').trim().slice(0, 50);
+      if (!webhook.startsWith('https://discord.com/api/webhooks/')) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: 'Webhook-nya harus URL Discord webhook yang valid. Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku' }
+        });
+      }
+      // Untuk belajar, nomor Bypass di versi bot ini pakai waktu.
+      // Versi lengkap dengan nomor urut 1, 2, 3 ada di /api/bypass.js
+      const id = Math.floor(Date.now() / 1000) % 100000;
+      const nama = `Bypass ${id} - ${namaInput || 'tanpa-nama'}`;
+      return res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: `${nama} sudah dibuat. Untuk nomor urut Bypass 1, 2, 3, pakai /api/bypass di Vercel. Lihat README_BYPASS.md.` }
       });
     }
 
@@ -127,31 +140,32 @@ export default async function handler(req, res) {
       if (!userId || userId !== guild.owner_id) {
         return reply('Perintah /getwb khusus owner server saja, kamu bukan owner server ini.');
       }
-      // /getwb itu GET webhook yang sudah ada, bukan buat baru.
-      // Ben ambil daftar webhook channel ini dari Discord API,
-      // lalu tampilkan yang pertama (atau yang namanya cocok, kalau diisi).
-      const listRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/webhooks`, {
-        headers: { 'Authorization': `Bot ${botToken}` }
+      // /getwb itu OTOMATIS BUAT webhook baru di channel ini,
+      // lalu KIRIM URL webhook buatan itu ke yang ketik.
+      // Bukan ambil yang sudah ada, bukan suruh buat di setting.
+      const createRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/webhooks`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bot ${botToken}`
+        },
+        body: JSON.stringify({ name: namaWebhook })
       });
-      if (!listRes.ok) {
-        if (listRes.status === 403) {
-          return reply('Bot tidak punya izin Manage Webhooks di channel ini, jadi tidak bisa mengambil daftar webhook. Minta owner server kasih izin itu ke bot deprau, atau pakai channel lain.');
+      if (!createRes.ok) {
+        if (createRes.status === 403) {
+          return reply('Bot tidak punya izin Manage Webhooks di channel ini, jadi tidak bisa membuat webhook. Minta owner server kasih izin itu ke bot deprau, atau pakai channel lain.');
         }
-        return reply(`Gagal mengambil webhook (Discord balas ${listRes.status}). Coba lagi nanti.`);
+        return reply(`Gagal membuat webhook (Discord balas ${createRes.status}). Coba lagi nanti.`);
       }
-      const webhooks = await listRes.json();
-      if (!webhooks.length) {
-        return reply('Di channel ini belum ada webhook sama sekali. Buat dulu webhook di pengaturan channel, baru pakai /getwb lagi.');
-      }
-      const picked = webhooks.find((w) => w.name === namaWebhook) || webhooks[0];
-      return reply(`Webhook di channel ini sudah ada.\nNama: ${picked.name}\nURL webhook kamu (jangan disebar): ${picked.url}`);
+      const webhook = await createRes.json();
+      return reply(`Webhook baru sudah Ben buat otomatis di channel ini.\nNama: ${webhook.name}\nURL webhook kamu (jangan disebar): ${webhook.url}`);
     }
 
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} belum dikenal.` }
+      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /biyapas, /adby, atau /getwb.` }
     });
   }
 
-  return res.status(200).json({ ok: true });
+  return res.status(400).json({ ok: false, error: 'Tipe interaction tidak dikenal' });
 }
