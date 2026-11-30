@@ -81,9 +81,28 @@ Di `api/bot.js`, perintah `/adby` akan:
 
 ## 5. Penting buat belajar ke depan
 
-- Penyimpanan Bypass di `api/bypass.js` sekarang cuma di memori.
-  Kalau Vercel redeploy atau cold start, Bypass 1, 2, 3 akan hilang dan mulai lagi dari 1.
-  Itu sengaja buat belajar dulu. Kalau mau permanen, lanjut belajar Vercel KV / Upstash Redis / database.
+- Penyimpanan Bypass di `api/bypass.js` sekarang PERMANEN pakai Vercel KV (Upstash Redis).
+  Bypass 1, 2, 3 tetap ada walau Vercel redeploy atau cold start.
+  Kalau KV belum dipasang di Vercel, otomatis balik ke memori (sementara).
+  Buat KV-nya di Vercel dashboard: project vercel-webhook-belajar → Storage → Create Database → KV,
+  lalu hubungkan ke project ini, dan redeploy.
+- Kirim data rapi (embed) lewat Bypass, bukan cuma teks:
+```
+POST https://vercel-webhook-belajar.vercel.app/api/bypass
+Content-Type: application/json
+
+{ "key": "belajar123", "action": "kirim", "id": 1,
+  "data": { "Nama": "Krammz", "Uang": "$5000", "Tempat": "Grove Street" } }
+```
+Discord tampilkan embed rapi berisi Nama / Uang / Tempat. File `kiriminfo.lua`
+ngirim data kayak gini dari game pakai perintah `/kiriminfo`.
+- Hapus satu Bypass:
+```
+POST https://vercel-webhook-belajar.vercel.app/api/bypass
+Content-Type: application/json
+
+{ "key": "belajar123", "action": "hapus", "id": 1 }
+```
 - Jangan kirim URL webhook di chat Discord yang ramai.
   Pakai DM ke bot, atau isi lewat form Vercel saja.
 - Nama Vercel untuk belajar ini bisa kamu ganti ke depan, misal `bypass-belajar`, tapi untuk sekarang tetap pakai `vercel-webhook-belajar` supaya tidak bingung, dan penamaannya ada di dalam Bypass-nya: Bypass 1, Bypass 2, dst.
