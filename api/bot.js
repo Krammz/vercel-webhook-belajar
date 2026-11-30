@@ -97,13 +97,36 @@ export default async function handler(req, res) {
           data: { content: 'Webhook-nya harus URL Discord webhook yang valid. Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku' }
         });
       }
-      // Untuk belajar, nomor Bypass di versi bot ini pakai waktu.
-      // Versi lengkap dengan nomor urut 1, 2, 3 ada di /api/bypass.js
-      const id = Math.floor(Date.now() / 1000) % 100000;
-      const nama = `Bypass ${id} - ${namaInput || 'tanpa-nama'}`;
+      // /biyapas dan /adby itu OTOMATIS buat Bypass di Vercel:
+      // bot panggil /api/bypass action add, Vercel kasih nomor urut
+      // Bypass 1, Bypass 2, Bypass 3, lalu bot kirim hasilnya ke kamu.
+      // Bukan nomor dari waktu lagi, dan bukan suruh buka /api/bypass manual.
+      const bypassRes = await fetch('https://vercel-webhook-belajar.vercel.app/api/bypass', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'add',
+          key: process.env.SHARED_KEY || '',
+          nama: namaInput,
+          webhook
+        })
+      });
+      if (!bypassRes.ok) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: `Gagal membuat Bypass di Vercel (Vercel balas ${bypassRes.status}). Coba lagi nanti.` }
+        });
+      }
+      const bypass = await bypassRes.json();
+      if (!bypass.ok) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: `Gagal membuat Bypass: ${bypass.error || 'tidak diketahui'}. Coba lagi nanti.` }
+        });
+      }
       return res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: { content: `${nama} sudah dibuat. Untuk nomor urut Bypass 1, 2, 3, pakai /api/bypass di Vercel. Lihat README_BYPASS.md.` }
+        data: { content: `${bypass.nama} sudah dibuat otomatis.\nURL Bypass-nya: ${bypass.url}` }
       });
     }
 
