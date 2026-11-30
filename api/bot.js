@@ -9,19 +9,11 @@
 // -> Vercel cek tanda tangan Discord, lalu balas JSON
 // -> Discord tampilkan balasan itu di channel
 //
-// Cara pasang:
-// 1. Buka https://discord.com/developers/applications -> New Application
-// 2. Copy Application ID dan Public Key
-// 3. Di Vercel project vercel-webhook-belajar -> Settings -> Environment Variables:
-//    DISCORD_PUBLIC_KEY = Public Key dari Discord Developer Portal
-//    DISCORD_WEBHOOK_URL = webhook kamu (sudah ada)
-//    SHARED_KEY = belajar123
-// 4. Di Discord Developer Portal -> General Information -> Interactions Endpoint URL:
-//    https://vercel-webhook-belajar.vercel.app/api/bot
-//    Klik Save, Discord akan tes kirim PING ke URL itu.
-// 5. Daftarkan slash command /ping dan /halo di Discord Developer Portal,
-//    atau pakai perintah register di bawah (lihat README_BOT.md)
-// 6. Invite bot ke server kamu: OAuth2 -> URL Generator -> scope bot + applications.commands
+// Perintah baru:
+// /biyapas webhook: <url webhook> nama: <nama custom>
+// /adby webhook: <url webhook> nama: <nama custom>
+// Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku
+// Hasil: Bypass 1 - krammzku
 //
 // JANGAN taruh Bot Token / Public Key di chat atau di GitHub publik.
 // Taruh di Vercel Environment Variables saja.
@@ -33,14 +25,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Hanya POST' });
   }
 
-  // Verifikasi ini penting: memastikan request benar dari Discord, bukan dari orang lain.
-  // Discord kirim header x-signature-ed25519 dan x-signature-timestamp.
   const signature = req.headers['x-signature-ed25519'];
   const timestamp = req.headers['x-signature-timestamp'];
   const publicKey = process.env.DISCORD_PUBLIC_KEY || '';
 
-  // Untuk belajar di Postman, kalau DISCORD_PUBLIC_KEY belum diisi, lewati verifikasi.
-  // Kalau sudah diisi, verifikasi wajib jalan.
   if (publicKey && signature && timestamp) {
     const rawBody = JSON.stringify(req.body);
     const isValid = await verifyKey(rawBody, signature, timestamp, publicKey);
@@ -51,12 +39,10 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
 
-  // Discord PING - ini tes dari Discord saat kamu Save Interactions Endpoint URL
   if (body.type === InteractionType.PING) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
 
-  // Perintah slash dari user
   if (body.type === InteractionType.APPLICATION_COMMAND) {
     const command = body.data?.name || '';
     const user = body.member?.user?.username || body.user?.username || 'kamu';
@@ -76,8 +62,6 @@ export default async function handler(req, res) {
     }
 
     if (command === 'kirim') {
-      // Contoh AUTO seperti Jalur 1: bot terima perintah, lalu teruskan ke webhook
-      // Ambil pesan dari option 'pesan' kalau ada, kalau tidak pakai teks default
       const pesanOption = body.data?.options?.find((o) => o.name === 'pesan');
       const pesan = String(pesanOption?.value || 'Halo dari bot lewat Jalur 1').slice(0, 500);
       const webhookUrl = process.env.DISCORD_WEBHOOK_URL || '';
@@ -94,9 +78,30 @@ export default async function handler(req, res) {
       });
     }
 
+    if (command === 'adby' || command === 'biyapas') {
+      const webhookOption = body.data?.options?.find((o) => o.name === 'webhook');
+      const namaOption = body.data?.options?.find((o) => o.name === 'nama');
+      const webhook = String(webhookOption?.value || '').trim();
+      const namaInput = String(namaOption?.value || '').trim().slice(0, 50);
+      if (!webhook.startsWith('https://discord.com/api/webhooks/')) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: 'Webhook-nya harus URL Discord webhook yang valid. Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku' }
+        });
+      }
+      // Untuk belajar, nomor Bypass di versi bot ini pakai waktu.
+      // Versi lengkap dengan nomor urut 1, 2, 3 ada di /api/bypass.js
+      const id = Math.floor(Date.now() / 1000) % 100000;
+      const nama = `Bypass ${id} - ${namaInput || 'tanpa-nama'}`;
+      return res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: `${nama} sudah dibuat. Untuk nomor urut Bypass 1, 2, 3, pakai /api/bypass di Vercel. Lihat README_BYPASS.md.` }
+      });
+    }
+
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping atau /halo.` }
+      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /biyapas, atau /adby.` }
     });
   }
 
