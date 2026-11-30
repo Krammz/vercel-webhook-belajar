@@ -12,8 +12,14 @@
 // Perintah baru:
 // /biyapas webhook: <url webhook> nama: <nama custom>
 // /adby webhook: <url webhook> nama: <nama custom>
+// /getwb nama: <nama webhook> — buat webhook baru di channel tempat perintah diketik
 // Contoh: /biyapas webhook: https://discord.com/api/webhooks/... nama: krammzku
 // Hasil: Bypass 1 - krammzku
+//
+// /getwb butuh DISCORD_BOT_TOKEN di Vercel Environment Variables,
+// karena membuat webhook harus lewat API Discord dengan Bot Token.
+// Balasannya ephemeral (cuma yang ketik yang lihat), supaya URL webhook
+// yang baru dibuat tidak kelihatan semua orang di channel.
 //
 // JANGAN taruh Bot Token / Public Key di chat atau di GitHub publik.
 // Taruh di Vercel Environment Variables saja.
@@ -99,9 +105,42 @@ export default async function handler(req, res) {
       });
     }
 
+    if (command === 'getwb') {
+      const namaOption = body.data?.options?.find((o) => o.name === 'nama');
+      const namaWebhook = String(namaOption?.value || 'Bypass Webhook').trim().slice(0, 80) || 'Bypass Webhook';
+      const channelId = body.channel_id || '';
+      const botToken = process.env.DISCORD_BOT_TOKEN || '';
+      const reply = (content) => res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content, flags: 64 }
+      });
+      if (!channelId) {
+        return reply('Tidak bisa tahu channel-nya, coba ketik /getwb di dalam channel, bukan di DM.');
+      }
+      if (!botToken) {
+        return reply('DISCORD_BOT_TOKEN belum diisi di Vercel Environment Variables, jadi bot belum bisa membuat webhook.');
+      }
+      const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/webhooks`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bot ${botToken}`
+        },
+        body: JSON.stringify({ name: namaWebhook })
+      });
+      if (!discordRes.ok) {
+        if (discordRes.status === 403) {
+          return reply('Bot tidak punya izin Manage Webhooks di channel ini. Minta owner server kasih izin itu ke bot deprau, atau pakai channel lain.');
+        }
+        return reply(`Gagal membuat webhook (Discord balas ${discordRes.status}). Coba lagi nanti.`);
+      }
+      const webhook = await discordRes.json();
+      return reply(`Webhook baru sudah dibuat di channel ini.\nNama: ${webhook.name}\nURL webhook kamu (jangan disebar): ${webhook.url}`);
+    }
+
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /biyapas, atau /adby.` }
+      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /biyapas, /adby, atau /getwb.` }
     });
   }
 
