@@ -106,19 +106,37 @@ export default async function handler(req, res) {
     }
 
     if (command === 'getwb') {
+      // /getwb KHUSUS OWNER server — user lain tidak bisa pakai.
+      // Ben cek ke Discord API: owner server itu user yang id-nya sama
+      // dengan owner_id guild tempat perintah diketik.
       const namaOption = body.data?.options?.find((o) => o.name === 'nama');
       const namaWebhook = String(namaOption?.value || 'Bypass Webhook').trim().slice(0, 80) || 'Bypass Webhook';
       const channelId = body.channel_id || '';
+      const guildId = body.guild_id || '';
+      const userId = body.member?.user?.id || body.user?.id || '';
       const botToken = process.env.DISCORD_BOT_TOKEN || '';
       const reply = (content) => res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: { content, flags: 64 }
       });
+      if (!guildId) {
+        return reply('/getwb khusus owner server, tidak bisa dipakai di DM.');
+      }
       if (!channelId) {
-        return reply('Tidak bisa tahu channel-nya, coba ketik /getwb di dalam channel, bukan di DM.');
+        return reply('Tidak bisa tahu channel-nya, coba ketik /getwb di dalam channel.');
       }
       if (!botToken) {
         return reply('DISCORD_BOT_TOKEN belum diisi di Vercel Environment Variables, jadi bot belum bisa membuat webhook.');
+      }
+      const guildRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}`, {
+        headers: { 'Authorization': `Bot ${botToken}` }
+      });
+      if (!guildRes.ok) {
+        return reply('Tidak bisa verifikasi owner server, coba lagi nanti.');
+      }
+      const guild = await guildRes.json();
+      if (!userId || userId !== guild.owner_id) {
+        return reply('Perintah /getwb khusus owner server saja, kamu bukan owner server ini.');
       }
       const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/webhooks`, {
         method: 'POST',
