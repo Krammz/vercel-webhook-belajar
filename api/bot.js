@@ -229,9 +229,13 @@ export default async function handler(req, res) {
       return reply(`Webhook baru sudah Ben buat otomatis di channel ini.\nNama: ${webhook.name}\nURL webhook kamu (jangan disebar): ${webhook.url}`);
     }
 
+    // Perintah yang bukan punya deprau (misalnya punya bot lain yang
+    // dipasang di server yang sama) tidak dijawab di channel umum,
+    // supaya tidak mengganggu. Balasannya ephemeral: cuma yang ketik
+    // yang lihat, orang lain di channel tidak lihat.
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /kirim, /biyapas, /adby, /addmurid, atau /getwb.` }
+      data: { content: `Perintah /${command} bukan punya deprau, itu punya bot lain. Perintah deprau: /ping, /halo, /kirim, /biyapas, /adby, /addmurid, /getwb.`, flags: 64 }
     });
   }
 
