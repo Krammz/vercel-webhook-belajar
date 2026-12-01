@@ -4,25 +4,25 @@
 // Kalau KV belum dipasang di Vercel, otomatis pakai memori (sementara) supaya tetap jalan buat belajar.
 //
 // Cara pakai lewat API (belajar):
-// POST https://vercel-webhook-belajar.vercel.app/api/bypass
+// POST https://lib-auto.vercel.app/api/bypass
 // Body: { "key": "belajar123", "action": "add", "nama": "krammzku", "webhook": "https://discord.com/api/webhooks/..." }
-// Jawaban: { "ok": true, "id": 1, "nama": "Bypass 1 - krammzku", "url": "https://vercel-webhook-belajar.vercel.app/api/bypass?id=1" }
+// Jawaban: { "ok": true, "id": 1, "nama": "Bypass 1 - krammzku", "url": "https://lib-auto.vercel.app/api/bypass?id=1" }
 //
-// GET https://vercel-webhook-belajar.vercel.app/api/bypass?list=1
+// GET https://lib-auto.vercel.app/api/bypass?list=1
 // -> lihat semua Bypass yang sudah ditambah
 //
 // Kirim TEKS lewat Bypass 1:
-// POST https://vercel-webhook-belajar.vercel.app/api/bypass
+// POST https://lib-auto.vercel.app/api/bypass
 // Body: { "key": "belajar123", "action": "kirim", "id": 1, "pesan": "Halo dari Bypass 1" }
 //
 // Kirim DATA RAPI (embed) lewat Bypass 1 - ini yang dipakai Lua:
-// POST https://vercel-webhook-belajar.vercel.app/api/bypass
+// POST https://lib-auto.vercel.app/api/bypass
 // Body: { "key": "belajar123", "action": "kirim", "id": 1,
 //         "data": { "Nama": "Krammz", "Uang": "$5000", "Tempat": "Grove Street" } }
 // -> Discord tampilkan embed rapi berisi Nama / Uang / Tempat, bukan teks acak.
 //
 // Hapus Bypass 1:
-// POST https://vercel-webhook-belajar.vercel.app/api/bypass
+// POST https://lib-auto.vercel.app/api/bypass
 // Body: { "key": "belajar123", "action": "hapus", "id": 1 }
 //
 // PENTING BUAT BELAJAR:
@@ -44,7 +44,7 @@ function safeNama(nama, id) {
 }
 
 function bypassUrl(id) {
-  return `https://vercel-webhook-belajar.vercel.app/api/bypass?id=${id}`;
+  return `https://lib-auto.vercel.app/api/bypass?id=${id}`;
 }
 
 async function nextId() {

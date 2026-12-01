@@ -5,7 +5,7 @@
 // - Bot = bisa baca perintah dari user, lalu balas otomatis
 // Alur bot di Vercel (Serverless, tanpa server 24 jam):
 // User ketik /ping di Discord
-// -> Discord kirim POST ke https://vercel-webhook-belajar.vercel.app/api/bot
+// -> Discord kirim POST ke https://lib-auto.vercel.app/api/bot
 // -> Vercel cek tanda tangan Discord, lalu balas JSON
 // -> Discord tampilkan balasan itu di channel
 //
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
       // bot panggil /api/bypass action add, Vercel kasih nomor urut
       // Bypass 1, Bypass 2, Bypass 3, lalu bot kirim hasilnya ke kamu.
       // Bukan nomor dari waktu lagi, dan bukan suruh buka /api/bypass manual.
-      const bypassRes = await fetch('https://vercel-webhook-belajar.vercel.app/api/bypass', {
+      const bypassRes = await fetch('https://lib-auto.vercel.app/api/bypass', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -146,7 +146,7 @@ export default async function handler(req, res) {
           data: { content: 'Nama muridnya wajib diisi. Contoh: /addmurid nama: Krammz kelas: 10A' }
         });
       }
-      const muridRes = await fetch('https://vercel-webhook-belajar.vercel.app/api/murid', {
+      const muridRes = await fetch('https://lib-auto.vercel.app/api/murid', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
