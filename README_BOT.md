@@ -72,14 +72,14 @@ Jadi intinya sama: semua AUTO itu cuma POST dan balas JSON, yang beda cuma siapa
 3. Di halaman aplikasi, copy:
    - Application ID
    - Public Key
-4. Di Vercel project `vercel-webhook-belajar`:
+4. Di Vercel project `lib-auto`:
    Settings -> Environment Variables, tambah:
    - `DISCORD_PUBLIC_KEY` = Public Key tadi
    - `DISCORD_WEBHOOK_URL` = sudah ada dari sebelumnya
    - `SHARED_KEY` = `belajar123`
    Redeploy.
 5. Di Discord Developer Portal, General Information:
-   Interactions Endpoint URL = `https://vercel-webhook-belajar.vercel.app/api/bot`
+   Interactions Endpoint URL = `https://lib-auto.vercel.app/api/bot`
    Klik Save. Discord akan kirim PING, Vercel harus balas PONG.
 6. Daftarkan slash command. Cara paling gampang untuk belajar:
    Di Discord Developer Portal, buka bagian slash command di aplikasi kamu, atau pakai API Discord untuk register `/ping`, `/halo`, `/kirim`.
@@ -92,7 +92,7 @@ Jadi intinya sama: semua AUTO itu cuma POST dan balas JSON, yang beda cuma siapa
 
 Pakai curl / Postman, seperti tes webhook kemarin:
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bot
+POST https://lib-auto.vercel.app/api/bot
 Content-Type: application/json
 
 { "type": 1 }
@@ -100,7 +100,7 @@ Content-Type: application/json
 Harusnya dibalas `{"type":1}` (PONG).
 
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bot
+POST https://lib-auto.vercel.app/api/bot
 Content-Type: application/json
 
 { "type": 2, "data": { "name": "ping" }, "member": { "user": { "username": "Krammz" } } }

@@ -18,7 +18,7 @@ local function kirimData(nama, uang, tempat)
     )
     local resp = {}
     local _, code = http.request{
-        url = "https://vercel-webhook-belajar.vercel.app/api/bypass",
+        url = "https://lib-auto.vercel.app/api/bypass",
         method = "POST",
         headers = {
             ["Content-Type"] = "application/json",
