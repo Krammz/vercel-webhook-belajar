@@ -197,5 +197,22 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, id, pesan: `${entry.nama} sudah dihapus` });
   }
 
-  return res.status(400).json({ ok: false, error: 'action harus add, kirim, atau hapus' });
+  // RESET - hapus SEMUA Bypass dan kembalikan nomor ke 0,
+  // supaya Bypass berikutnya jadi Bypass 1 lagi.
+  // Body: { "key": "belajar123", "action": "reset" }
+  if (action === 'reset') {
+    const entries = await listEntries();
+    for (const e of entries) {
+      await deleteEntry(e.id);
+    }
+    if (KV_ON) {
+      await kv.del('bypass:counter');
+    } else {
+      memNext = 1;
+      globalThis.__bypassNextId = 1;
+    }
+    return res.status(200).json({ ok: true, pesan: `Reset selesai, ${entries.length} Bypass dihapus, nomor kembali ke 1.` });
+  }
+
+  return res.status(400).json({ ok: false, error: 'action harus add, kirim, hapus, atau reset' });
 }
