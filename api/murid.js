@@ -2,12 +2,12 @@
 // Daftar murid - belajar, tersimpan permanen di Vercel KV (seperti Bypass).
 //
 // Tambah murid:
-// POST https://vercel-webhook-belajar.vercel.app/api/murid
+// POST https://lib-auto.vercel.app/api/murid
 // Body: { "key": "belajar123", "action": "add", "nama": "Krammz", "kelas": "10A" }
 // Jawaban: { "ok": true, "id": 1, "nama": "Murid 1 - Krammz", "kelas": "10A" }
 //
 // Lihat semua murid:
-// GET https://vercel-webhook-belajar.vercel.app/api/murid?list=1
+// GET https://lib-auto.vercel.app/api/murid?list=1
 
 import { kv } from '@vercel/kv';
 
