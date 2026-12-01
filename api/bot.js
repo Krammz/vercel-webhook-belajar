@@ -12,6 +12,11 @@
 // Perintah baru:
 // /biyapas webhook: <url webhook> nama: <nama custom>
 // /adby webhook: <url webhook> nama: <nama custom>
+// /addmurid nama: <nama murid> kelas: <kelas, boleh kosong>
+// Daftar murid, tersimpan permanen di KV seperti Bypass.
+// Contoh: /addmurid nama: Krammz kelas: 10A
+// Hasil: Murid 1 - Krammz (kelas 10A)
+//
 // /getwb nama: <nama webhook> — OTOMATIS BUAT webhook baru di channel
 // tempat perintah diketik, lalu KIRIM URL webhook buatan itu ke yang ketik.
 // Bukan GET yang sudah ada, bukan suruh buat di setting.
@@ -130,6 +135,46 @@ export default async function handler(req, res) {
       });
     }
 
+    if (command === 'addmurid') {
+      const namaOption = body.data?.options?.find((o) => o.name === 'nama');
+      const kelasOption = body.data?.options?.find((o) => o.name === 'kelas');
+      const namaInput = String(namaOption?.value || '').trim();
+      const kelasInput = String(kelasOption?.value || '').trim();
+      if (!namaInput) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: 'Nama muridnya wajib diisi. Contoh: /addmurid nama: Krammz kelas: 10A' }
+        });
+      }
+      const muridRes = await fetch('https://vercel-webhook-belajar.vercel.app/api/murid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'add',
+          key: process.env.SHARED_KEY || '',
+          nama: namaInput,
+          kelas: kelasInput
+        })
+      });
+      if (!muridRes.ok) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: `Gagal menambah murid di Vercel (Vercel balas ${muridRes.status}). Coba lagi nanti.` }
+        });
+      }
+      const murid = await muridRes.json();
+      if (!murid.ok) {
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: `Gagal menambah murid: ${murid.error || 'tidak diketahui'}. Coba lagi nanti.` }
+        });
+      }
+      return res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: `${murid.nama} sudah ditambahkan${murid.kelas && murid.kelas !== '-' ? ` (kelas ${murid.kelas})` : ''}.` }
+      });
+    }
+
     if (command === 'getwb') {
       // /getwb KHUSUS OWNER server — user lain tidak bisa pakai.
       // Ben cek ke Discord API: owner server itu user yang id-nya sama
@@ -186,7 +231,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /biyapas, /adby, atau /getwb.` }
+      data: { content: `Perintah /${command} belum Ben ajarin. Coba /ping, /halo, /kirim, /biyapas, /adby, /addmurid, atau /getwb.` }
     });
   }
 
