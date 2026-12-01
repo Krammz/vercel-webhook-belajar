@@ -17,7 +17,7 @@ Contoh:
 Hasilnya:
 ```
 Bypass 1 - krammzku sudah dibuat
-https://vercel-webhook-belajar.vercel.app/api/bypass?id=1
+https://lib-auto.vercel.app/api/bypass?id=1
 ```
 
 Tambah lagi:
@@ -27,7 +27,7 @@ Tambah lagi:
 Hasilnya:
 ```
 Bypass 2 - tokoku sudah dibuat
-https://vercel-webhook-belajar.vercel.app/api/bypass?id=2
+https://lib-auto.vercel.app/api/bypass?id=2
 ```
 
 Dan seterusnya: Bypass 3, Bypass 4, ...
@@ -84,11 +84,11 @@ Di `api/bot.js`, perintah `/adby` akan:
 - Penyimpanan Bypass di `api/bypass.js` sekarang PERMANEN pakai Vercel KV (Upstash Redis).
   Bypass 1, 2, 3 tetap ada walau Vercel redeploy atau cold start.
   Kalau KV belum dipasang di Vercel, otomatis balik ke memori (sementara).
-  Buat KV-nya di Vercel dashboard: project vercel-webhook-belajar → Storage → Create Database → KV,
+  Buat KV-nya di Vercel dashboard: project lib-auto → Storage → Create Database → KV,
   lalu hubungkan ke project ini, dan redeploy.
 - Kirim data rapi (embed) lewat Bypass, bukan cuma teks:
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bypass
+POST https://lib-auto.vercel.app/api/bypass
 Content-Type: application/json
 
 { "key": "belajar123", "action": "kirim", "id": 1,
@@ -98,20 +98,20 @@ Discord tampilkan embed rapi berisi Nama / Uang / Tempat. File `kiriminfo.lua`
 ngirim data kayak gini dari game pakai perintah `/kiriminfo`.
 - Hapus satu Bypass:
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bypass
+POST https://lib-auto.vercel.app/api/bypass
 Content-Type: application/json
 
 { "key": "belajar123", "action": "hapus", "id": 1 }
 ```
 - Jangan kirim URL webhook di chat Discord yang ramai.
   Pakai DM ke bot, atau isi lewat form Vercel saja.
-- Nama Vercel untuk belajar ini bisa kamu ganti ke depan, misal `bypass-belajar`, tapi untuk sekarang tetap pakai `vercel-webhook-belajar` supaya tidak bingung, dan penamaannya ada di dalam Bypass-nya: Bypass 1, Bypass 2, dst.
+- Nama Vercel untuk belajar ini bisa kamu ganti ke depan, misal `bypass-belajar`, tapi untuk sekarang tetap pakai `lib-auto` supaya tidak bingung, dan penamaannya ada di dalam Bypass-nya: Bypass 1, Bypass 2, dst.
 
 ## 6. Cara tes cepat
 
 Tambah Bypass 1:
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bypass
+POST https://lib-auto.vercel.app/api/bypass
 Content-Type: application/json
 
 { "key": "belajar123", "action": "add", "nama": "krammzku", "webhook": "https://discord.com/api/webhooks/..." }
@@ -119,12 +119,12 @@ Content-Type: application/json
 
 Lihat daftar:
 ```
-GET https://vercel-webhook-belajar.vercel.app/api/bypass?list=1
+GET https://lib-auto.vercel.app/api/bypass?list=1
 ```
 
 Kirim lewat Bypass 1:
 ```
-POST https://vercel-webhook-belajar.vercel.app/api/bypass
+POST https://lib-auto.vercel.app/api/bypass
 Content-Type: application/json
 
 { "key": "belajar123", "action": "kirim", "id": 1, "pesan": "Halo dari Bypass 1" }
