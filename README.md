@@ -9,7 +9,7 @@ Starter belajar untuk memahami Vercel + Discord Webhook dengan aman.
 - Logika 2 jalur ada di server: Jalur 2 dicek dulu, kalau OK baru Jalur 1 diteruskan ke Discord
 
 ## Isi folder
-- `api/webhook.js` — API utama. Terima `step: jalur2` atau `step: jalur1`
+- `api/ifbqigtgrx.js` — API utama. Terima `step: jalur2` atau `step: jalur1`
 - `api/health.js` — Cek cepat kalau API hidup: buka `/api/health` di browser
 - `vercel.json` — Setting Vercel
 - `package.json` — Info project Node.js
@@ -33,7 +33,7 @@ Harusnya muncul `{"ok":true}`.
 
 Tes Jalur 2 dengan curl / Postman:
 ```
-POST https://nama-project-kamu.vercel.app/api/webhook
+POST https://nama-project-kamu.vercel.app/api/ifbqigtgrx
 Content-Type: application/json
 
 { "step": "jalur2", "key": "belajar123" }
@@ -45,7 +45,7 @@ Jawaban:
 
 Tes Jalur 1:
 ```
-POST https://nama-project-kamu.vercel.app/api/webhook
+POST https://nama-project-kamu.vercel.app/api/ifbqigtgrx
 Content-Type: application/json
 
 { "step": "jalur1", "key": "belajar123", "pesan": "Halo dari Jalur 1" }
