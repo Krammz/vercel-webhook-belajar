@@ -63,12 +63,17 @@ function bypassUrl(id) {
 // Terverifikasi: Skin_0.png -> md5 cc2f... -> /c/cc/Skin_0.png,
 // Skin_217.png -> md5 c4d9... -> /c/c4/Skin_217.png.
 // Kalau ID skin tidak valid (bukan 0-312), kembalikan null (tanpa foto).
+//
+// Gambar aslinya kecil (55x100), dan Discord tidak mau membesarkan
+// gambar kecil di embed — jadi URL-nya dilewatkan images.weserv.nl
+// supaya disajikan dengan lebar 400 px, baru tampil besar di Discord.
 function skinImageUrl(skinId) {
   const id = Number.parseInt(skinId, 10);
   if (!Number.isInteger(id) || id < 0 || id > 312) return null;
   const name = `Skin_${id}.png`;
   const hash = crypto.createHash('md5').update(name).digest('hex');
-  return `https://sampwiki.blast.hk/wroot/images2/${hash[0]}/${hash.slice(0, 2)}/${name}`;
+  const direct = `sampwiki.blast.hk/wroot/images2/${hash[0]}/${hash.slice(0, 2)}/${name}`;
+  return `https://images.weserv.nl/?url=${direct}&w=400`;
 }
 
 async function nextId() {
