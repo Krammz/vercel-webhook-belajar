@@ -21,6 +21,11 @@
 //         "data": { "Nama": "Krammz", "Uang": "$5000", "Tempat": "Grove Street" } }
 // -> Discord tampilkan embed rapi berisi Nama / Uang / Tempat, bukan teks acak.
 //
+// FOTO SKIN: kalau "data" berisi "Skin" dengan ID model (0-312),
+// embed dipasang thumbnail foto skin itu dari cermin SA-MP Wiki
+// (sampwiki.blast.hk — wiki aslinya sedang mati DNS). URL-nya dihitung
+// dari MD5 nama file Skin_<ID>.png, jadi tidak perlu tabel lookup.
+//
 // Hapus Bypass 1:
 // POST https://lib-auto.vercel.app/api/bypass
 // Body: { "key": "belajar123", "action": "hapus", "id": 1 }
@@ -30,6 +35,7 @@
 //   Di contoh ini, webhook disimpan di server saja, dan GET list tidak menampilkan URL lengkapnya.
 
 import { kv } from '@vercel/kv';
+import crypto from 'node:crypto';
 
 // Kalau KV belum dipasang (belum ada KV_REST_API_URL / KV_REST_API_TOKEN),
 // pakai memori dulu supaya API tetap jalan buat belajar.
@@ -45,6 +51,21 @@ function safeNama(nama, id) {
 
 function bypassUrl(id) {
   return `https://lib-auto.vercel.app/api/bypass?id=${id}`;
+}
+
+// Foto skin dari cermin SA-MP Wiki (sampwiki.blast.hk) — wiki aslinya
+// (wiki.sa-mp.com) sedang tidak bisa dijangkau (DNS mati).
+// URL file langsung di cermin itu mengikuti pola MediaWiki:
+// /wroot/images2/<huruf-1-md5>/<2-huruf-md5>/Skin_<ID>.png
+// Terverifikasi: Skin_0.png -> md5 cc2f... -> /c/cc/Skin_0.png,
+// Skin_217.png -> md5 c4d9... -> /c/c4/Skin_217.png.
+// Kalau ID skin tidak valid (bukan 0-312), kembalikan null (tanpa foto).
+function skinImageUrl(skinId) {
+  const id = Number.parseInt(skinId, 10);
+  if (!Number.isInteger(id) || id < 0 || id > 312) return null;
+  const name = `Skin_${id}.png`;
+  const hash = crypto.createHash('md5').update(name).digest('hex');
+  return `https://sampwiki.blast.hk/wroot/images2/${hash[0]}/${hash.slice(0, 2)}/${name}`;
 }
 
 async function nextId() {
@@ -166,11 +187,16 @@ export default async function handler(req, res) {
         value: String(value).slice(0, 1024) || '-',
         inline: true
       }));
-      discordPayload.embeds = [{
+      const embed = {
         title: entry.nama,
         color: 0x00aaff,
         fields
-      }];
+      };
+      // Kalau data berisi Skin (ID model, 0-312), pasang foto skinnya
+      // sebagai thumbnail embed, diambil dari cermin SA-MP Wiki.
+      const fotoSkin = skinImageUrl(data.Skin);
+      if (fotoSkin) embed.thumbnail = { url: fotoSkin };
+      discordPayload.embeds = [embed];
     }
     if (!discordPayload.content && !discordPayload.embeds) {
       discordPayload.content = 'Halo dari Bypass';
