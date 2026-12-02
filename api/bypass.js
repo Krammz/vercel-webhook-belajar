@@ -22,9 +22,12 @@
 // -> Discord tampilkan embed rapi berisi Nama / Uang / Tempat, bukan teks acak.
 //
 // FOTO SKIN: kalau "data" berisi "Skin" dengan ID model (0-312),
-// embed dipasang thumbnail foto skin itu dari cermin SA-MP Wiki
-// (sampwiki.blast.hk — wiki aslinya sedang mati DNS). URL-nya dihitung
-// dari MD5 nama file Skin_<ID>.png, jadi tidak perlu tabel lookup.
+// foto skin itu tampil sebagai gambar BESAR di bawah embed
+// (dari cermin SA-MP Wiki sampwiki.blast.hk — wiki aslinya sedang
+// mati DNS). URL-nya dihitung dari MD5 nama file Skin_<ID>.png,
+// jadi tidak perlu tabel lookup. Kalau "data" juga berisi "Darah"
+// dan "Armour", keduanya tampil sebagai footer tepat di bawah foto,
+// bukan sebagai field.
 //
 // Hapus Bypass 1:
 // POST https://lib-auto.vercel.app/api/bypass
@@ -182,20 +185,30 @@ export default async function handler(req, res) {
     const discordPayload = {};
     if (pesan) discordPayload.content = pesan;
     if (data) {
-      const fields = Object.entries(data).map(([name, value]) => ({
-        name: String(name).slice(0, 256),
-        value: String(value).slice(0, 1024) || '-',
-        inline: true
-      }));
+      // Darah & Armour tidak ikut jadi field — mereka tampil di footer,
+      // tepat di bawah foto skin.
+      const fields = Object.entries(data)
+        .filter(([name]) => name !== 'Darah' && name !== 'Armour')
+        .map(([name, value]) => ({
+          name: String(name).slice(0, 256),
+          value: String(value).slice(0, 1024) || '-',
+          inline: true
+        }));
       const embed = {
         title: entry.nama,
         color: 0x00aaff,
         fields
       };
-      // Kalau data berisi Skin (ID model, 0-312), pasang foto skinnya
-      // sebagai thumbnail embed, diambil dari cermin SA-MP Wiki.
+      // Foto skin sebagai gambar BESAR di bawah embed (bukan thumbnail kecil),
+      // dan Darah + Armour sebagai footer tepat di bawah foto.
+      // data.Darah / data.Armour dikeluarkan dari fields supaya tidak dobel.
       const fotoSkin = skinImageUrl(data.Skin);
-      if (fotoSkin) embed.thumbnail = { url: fotoSkin };
+      if (fotoSkin) embed.image = { url: fotoSkin };
+      const darah = data.Darah !== undefined ? String(data.Darah) : null;
+      const armour = data.Armour !== undefined ? String(data.Armour) : null;
+      if (darah !== null || armour !== null) {
+        embed.footer = { text: `Darah: ${darah ?? '-'} | Armour: ${armour ?? '-'}` };
+      }
       discordPayload.embeds = [embed];
     }
     if (!discordPayload.content && !discordPayload.embeds) {
