@@ -19,14 +19,14 @@ import {
   randomSlug,
   PLATFORMS
 } from '../api/bypasswb.js';
-import { deploy as deployCloudflare, WORKER_SOURCE } from '../api/platforms/cloudflare.js';
-import { deploy as deployNetlify } from '../api/platforms/netlify.js';
-import { deploy as deployDeno, denoSlug } from '../api/platforms/deno.js';
-import { deploy as deploySupabase, FUNCTION_SOURCE as SUPABASE_SOURCE } from '../api/platforms/supabase.js';
-import { deploy as deployFirebase } from '../api/platforms/firebase.js';
-import { deploy as deployReplit } from '../api/platforms/replit.js';
-import { deploy as deployGlitch } from '../api/platforms/glitch.js';
-import { createZip, crc32, sha1Hex, sha256Hex } from '../api/platforms/_zip.js';
+import { deploy as deployCloudflare, WORKER_SOURCE } from '../lib/platforms/cloudflare.js';
+import { deploy as deployNetlify } from '../lib/platforms/netlify.js';
+import { deploy as deployDeno, denoSlug } from '../lib/platforms/deno.js';
+import { deploy as deploySupabase, FUNCTION_SOURCE as SUPABASE_SOURCE } from '../lib/platforms/supabase.js';
+import { deploy as deployFirebase } from '../lib/platforms/firebase.js';
+import { deploy as deployReplit } from '../lib/platforms/replit.js';
+import { deploy as deployGlitch } from '../lib/platforms/glitch.js';
+import { createZip, crc32, sha1Hex, sha256Hex } from '../lib/platforms/_zip.js';
 
 const WEBHOOK = 'https://discord.com/api/webhooks/0000000000000000000/TESTTOKEN';
 const OWNER_ID = '111111111111111111';
