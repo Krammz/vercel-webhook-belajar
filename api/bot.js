@@ -28,10 +28,18 @@
 // Balasannya ephemeral (cuma yang ketik yang lihat), supaya URL webhook
 // yang baru dibuat tidak kelihatan semua orang di channel.
 //
+// /bypasswb webhook: <url webhook> platform: <cloudflare|netlify|deno|supabase|firebase|replit|glitch> nama: <nama lapis, boleh kosong>
+//   — KHUSUS OWNER server, semua balasan ephemeral. Bot deploy lapis baru
+//   di platform pilihan lewat API platform itu (lihat api/bypasswb.js),
+//   lalu balas URL lapis publiknya. URL webhook tidak pernah dibalas ke
+//   channel dan tidak pernah ditulis di repo. Tiap platform butuh token
+//   sendiri di Vercel Environment Variables (lihat ACTIVATION.md).
+//
 // JANGAN taruh Bot Token / Public Key di chat atau di GitHub publik.
 // Taruh di Vercel Environment Variables saja.
 
 import { InteractionResponseType, InteractionType, verifyKey } from 'discord-interactions';
+import { handleBypasswb } from './bypasswb.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -229,13 +237,20 @@ export default async function handler(req, res) {
       return reply(`Webhook baru sudah Ben buat otomatis di channel ini.\nNama: ${webhook.name}\nURL webhook kamu (jangan disebar): ${webhook.url}`);
     }
 
+    if (command === 'bypasswb') {
+      // Logika /bypasswb ada di api/bypasswb.js (validasi, cek owner,
+      // deferred reply, deploy ke platform, edit balasan). Semua balasan
+      // ephemeral, URL webhook tidak pernah dibalas ke channel.
+      return handleBypasswb({ body, res, env: process.env, fetchImpl: fetch });
+    }
+
     // Perintah yang bukan punya deprau (misalnya punya bot lain yang
     // dipasang di server yang sama) tidak dijawab di channel umum,
     // supaya tidak mengganggu. Balasannya ephemeral: cuma yang ketik
     // yang lihat, orang lain di channel tidak lihat.
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} bukan punya deprau, itu punya bot lain. Perintah deprau: /ping, /halo, /kirim, /biyapas, /adby, /addmurid, /getwb.`, flags: 64 }
+      data: { content: `Perintah /${command} bukan punya deprau, itu punya bot lain. Perintah deprau: /ping, /halo, /kirim, /biyapas, /adby, /addmurid, /getwb, /bypasswb.`, flags: 64 }
     });
   }
 
