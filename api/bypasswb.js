@@ -92,7 +92,6 @@ export async function handleBypasswb({ body, res, env, fetchImpl = globalThis.fe
     type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
     data: { flags: 64 }
   });
-  console.log('[bypasswb] deferred sent, handler continues');
 
   // Pekerjaan lanjutan (cek owner, validasi, deploy, edit balasan)
   // dijalankan lewat waitUntil supaya Vercel tidak membekukan function
@@ -109,14 +108,14 @@ export async function handleBypasswb({ body, res, env, fetchImpl = globalThis.fe
     // Authorization — token interaction di URL sudah jadi kuncinya).
     const followup = async (content) => {
       try {
-        const r = await fetchImpl(`https://discord.com/api/v10/webhooks/${applicationId}/${token}/messages/@original`, {
+        await fetchImpl(`https://discord.com/api/v10/webhooks/${applicationId}/${token}/messages/@original`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ content, flags: 64 })
         });
-        console.log('[bypasswb] followup status', r.status);
-      } catch (err) {
-        console.log('[bypasswb] followup error', String(err?.message || err));
+      } catch (_) {
+        // Interaction sudah kedaluwarsa / network putus — tidak ada lagi
+        // yang bisa dilakukan dari sini.
       }
     };
 
@@ -174,7 +173,6 @@ export async function handleBypasswb({ body, res, env, fetchImpl = globalThis.fe
     }
 
     const slug = slugifyName(namaInput) || randomSlug();
-    console.log('[bypasswb] deploy start', platform, slug);
 
     // Deploy dengan batas waktu — Vercel Hobby mematikan function ~10 detik.
     const timeout = new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: 'TIMEOUT' }), deadlineMs));
@@ -187,8 +185,6 @@ export async function handleBypasswb({ body, res, env, fetchImpl = globalThis.fe
     } catch (err) {
       result = { ok: false, error: String(err?.message || err) };
     }
-    console.log('[bypasswb] deploy result', result.ok, result.error || result.url || '');
-
     if (result.ok) {
       let content = `Lapis ${platformDef.label} sudah dibuat.\nNama: ${slug}\nURL lapis: ${result.url}\nKirim POST JSON ke URL itu, nanti diteruskan ke webhook Discord kamu.`;
       if (result.warning) content += `\n${result.warning}`;
