@@ -24,13 +24,13 @@
 //   yang jelas — deploy-nya kemungkinan belum selesai, suruh ulangi.
 
 import { InteractionResponseType } from 'discord-interactions';
-import { deploy as deployCloudflare, requiredEnv as cfEnv, label as cfLabel } from './platforms/cloudflare.js';
-import { deploy as deployNetlify, requiredEnv as netlifyEnv, label as netlifyLabel } from './platforms/netlify.js';
-import { deploy as deployDeno, requiredEnv as denoEnv, label as denoLabel } from './platforms/deno.js';
-import { deploy as deploySupabase, requiredEnv as supabaseEnv, label as supabaseLabel } from './platforms/supabase.js';
-import { deploy as deployFirebase, requiredEnv as firebaseEnv, label as firebaseLabel } from './platforms/firebase.js';
-import { deploy as deployReplit, requiredEnv as replitEnv, label as replitLabel } from './platforms/replit.js';
-import { deploy as deployGlitch, requiredEnv as glitchEnv, label as glitchLabel } from './platforms/glitch.js';
+import { deploy as deployCloudflare, requiredEnv as cfEnv, label as cfLabel } from '../lib/platforms/cloudflare.js';
+import { deploy as deployNetlify, requiredEnv as netlifyEnv, label as netlifyLabel } from '../lib/platforms/netlify.js';
+import { deploy as deployDeno, requiredEnv as denoEnv, label as denoLabel } from '../lib/platforms/deno.js';
+import { deploy as deploySupabase, requiredEnv as supabaseEnv, label as supabaseLabel } from '../lib/platforms/supabase.js';
+import { deploy as deployFirebase, requiredEnv as firebaseEnv, label as firebaseLabel } from '../lib/platforms/firebase.js';
+import { deploy as deployReplit, requiredEnv as replitEnv, label as replitLabel } from '../lib/platforms/replit.js';
+import { deploy as deployGlitch, requiredEnv as glitchEnv, label as glitchLabel } from '../lib/platforms/glitch.js';
 
 export const DEPLOY_DEADLINE_MS = 8000;
 
