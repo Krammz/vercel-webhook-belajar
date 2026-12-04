@@ -4,7 +4,7 @@
 // token asli, dan URL webhook yang dipakai cuma placeholder:
 //   https://discord.com/api/webhooks/0000000000000000000/TESTTOKEN
 // Cara jalanin (dari folder repo yang sudah di-copy ke scratch + install):
-//   npm install --no-save discord-interactions@^4.0.0
+//   npm install --no-save discord-interactions@^4.0.0 @vercel/functions@^3.12.1
 //   node --test test/bypasswb.test.js
 // (Jangan npm install di folder repo asli — node_modules tidak boleh
 // ikut ke-commit ke GitHub.)
