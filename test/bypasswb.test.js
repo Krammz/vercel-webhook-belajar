@@ -461,6 +461,7 @@ test('netlify deploy: buat site + secret + file-digest deploy + poll ready -> UR
   const envBody = JSON.parse(envCall.body);
   assert.equal(envBody[0].key, 'DISCORD_WEBHOOK_URL');
   assert.equal(envBody[0].values[0].value, WEBHOOK);
+  assert.equal(envBody[0].values[0].context, 'production', "context 'all' ditolak Netlify kalau scopes diisi (HTTP 422)");
   assert.equal(envBody[0].is_secret, true);
   assert.deepEqual(envBody[0].scopes, ['builds', 'functions', 'runtime'], 'secret dilarang di scope post_processing (HTTP 422)');
 
@@ -489,7 +490,7 @@ test('netlify deploy: env var sudah ada -> update lewat PATCH setEnvVarValue', a
   assert.equal(result.ok, true);
   const patch = mockFetch.calls.find((c) => c.method === 'PATCH' && c.url.includes('/env/DISCORD_WEBHOOK_URL'));
   assert.ok(patch, 'harus ada PATCH update env var');
-  assert.deepEqual(JSON.parse(patch.body), { context: 'all', value: WEBHOOK, scopes: ['builds', 'functions', 'runtime'] });
+  assert.deepEqual(JSON.parse(patch.body), { context: 'production', value: WEBHOOK, scopes: ['builds', 'functions', 'runtime'] });
 });
 
 test('netlify deploy: nama site sudah dipakai -> pakai site lama', async () => {
