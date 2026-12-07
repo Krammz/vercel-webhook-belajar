@@ -35,6 +35,13 @@
 //   channel dan tidak pernah ditulis di repo. Tiap platform butuh token
 //   sendiri di Vercel Environment Variables (lihat ACTIVATION.md).
 //
+// /setteks teks: <teks baru> — KHUSUS OWNER server, semua balasan
+//   ephemeral. Yang berubah HANYA data id 9 di Vercel (api/teks.js):
+//   teks baru menimpa teks lama id 9. Tidak ada Bypass yang dibuat
+//   atau diubah, tidak ada pesan yang dikirim ke Discord oleh command
+//   ini, id 1-6 tidak disentuh. Baca teksnya lewat
+//   GET https://lib-auto.vercel.app/api/teks?id=9 (publik, tanpa key).
+//
 // JANGAN taruh Bot Token / Public Key di chat atau di GitHub publik.
 // Taruh di Vercel Environment Variables saja.
 
@@ -237,6 +244,62 @@ export default async function handler(req, res) {
       return reply(`Webhook baru sudah Ben buat otomatis di channel ini.\nNama: ${webhook.name}\nURL webhook kamu (jangan disebar): ${webhook.url}`);
     }
 
+    if (command === 'setteks') {
+      // /setteks KHUSUS OWNER server — user lain tidak bisa pakai.
+      // Yang berubah HANYA data id 9 di Vercel (teks baru menimpa teks
+      // lama). Tidak ada Bypass yang dibuat/diubah, tidak ada pesan yang
+      // dikirim ke Discord oleh command ini, id 1-6 tidak disentuh.
+      // Cek owner sama seperti /getwb: owner_id guild tempat perintah
+      // diketik harus sama dengan id user yang mengetik.
+      const teksOption = body.data?.options?.find((o) => o.name === 'teks');
+      const teksInput = String(teksOption?.value || '').trim();
+      const guildId = body.guild_id || '';
+      const userId = body.member?.user?.id || body.user?.id || '';
+      const botToken = process.env.DISCORD_BOT_TOKEN || '';
+      const reply = (content) => res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content, flags: 64 }
+      });
+      if (!guildId) {
+        return reply('/setteks khusus owner server, tidak bisa dipakai di DM.');
+      }
+      if (!teksInput) {
+        return reply('Teksnya wajib diisi. Contoh: /setteks teks: Halo dunia');
+      }
+      if (!botToken) {
+        return reply('DISCORD_BOT_TOKEN belum diisi di Vercel Environment Variables, jadi bot belum bisa verifikasi owner server.');
+      }
+      const guildRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}`, {
+        headers: { 'Authorization': `Bot ${botToken}` }
+      });
+      if (!guildRes.ok) {
+        return reply('Tidak bisa verifikasi owner server, coba lagi nanti.');
+      }
+      const guild = await guildRes.json();
+      if (!userId || userId !== guild.owner_id) {
+        return reply('Hanya owner server yang bisa pakai /setteks.');
+      }
+      const teksRes = await fetch('https://lib-auto.vercel.app/api/teks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set',
+          key: process.env.SHARED_KEY || '',
+          id: 9,
+          teks: teksInput
+        })
+      });
+      if (!teksRes.ok) {
+        return reply(`Gagal menyimpan teks id 9 di Vercel (Vercel balas ${teksRes.status}). Coba lagi nanti.`);
+      }
+      const teks = await teksRes.json();
+      if (!teks.ok) {
+        return reply(`Gagal menyimpan teks id 9: ${teks.error || 'tidak diketahui'}. Coba lagi nanti.`);
+      }
+      const pratinjau = teksInput.slice(0, 200);
+      return reply(`Teks id 9 sudah diubah.${pratinjau.length < teksInput.length ? ' (pratinjau 200 karakter pertama)' : ''}\n${pratinjau}`);
+    }
+
     if (command === 'bypasswb') {
       // Logika /bypasswb ada di api/bypasswb.js (validasi, cek owner,
       // deferred reply, deploy ke platform, edit balasan). Semua balasan
@@ -250,7 +313,7 @@ export default async function handler(req, res) {
     // yang lihat, orang lain di channel tidak lihat.
     return res.status(200).json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: { content: `Perintah /${command} bukan punya deprau, itu punya bot lain. Perintah deprau: /ping, /halo, /kirim, /biyapas, /adby, /addmurid, /getwb, /bypasswb.`, flags: 64 }
+      data: { content: `Perintah /${command} bukan punya deprau, itu punya bot lain. Perintah deprau: /ping, /halo, /kirim, /biyapas, /adby, /addmurid, /getwb, /bypasswb, /setteks.`, flags: 64 }
     });
   }
 
