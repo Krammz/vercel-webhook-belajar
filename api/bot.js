@@ -75,9 +75,12 @@ export default async function handler(req, res) {
   if (body.type === InteractionType.MESSAGE_COMPONENT) {
     if (body.data?.custom_id === 'take_role_pgs') {
       const uid = body.member?.user?.id || body.user?.id || '';
-      const ok = uid ? await grantPgs(uid).catch(()=>false) : false;
+      const g = uid ? await grantPgs(uid).catch(e=>({ok:false,status:0,message:String(e.message||e)})) : {ok:false,status:0};
+      const content = g.ok
+        ? (g.already ? '✅ Kamu sudah punya role **PGS**.' : '✅ Role **PGS** sudah dikasih. Selamat datang!')
+        : `Gagal kasih role PGS (Discord ${g.status||'?'}${g.message ? ': '+g.message : ''}). Kasih tahu owner ya.`;
       return res.status(200).json({type:InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data:{content: ok ? '✅ Role **PGS** sudah dikasih. Selamat datang!' : 'Gagal kasih role PGS, coba lagi nanti.', flags:64}});
+        data:{content, flags:64}});
     }
   }
 

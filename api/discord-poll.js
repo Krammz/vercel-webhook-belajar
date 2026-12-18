@@ -1,16 +1,17 @@
 // Polling endpoint: welcome member baru + reaction-role PGS.
 // Dipanggil cron GitHub Actions tiap 5 menit. Idempotent + cooldown 60 detik.
 // ?setup=1 = pasang welcome intro, pesan TAKE ROLE (tombol+react), anti-thread.
-import { poll, setupAll, testWelcome } from '../lib/discord-features.js';
+import { poll, setupAll, testWelcome, diagRoles } from '../lib/discord-features.js';
 let lastRun = 0;
 export default async function handler(req, res){
   if(!process.env.DISCORD_BOT_TOKEN) return res.status(500).json({ok:false,error:'DISCORD_BOT_TOKEN belum diisi'});
   const setup = req.query?.setup === '1';
   const test = req.query?.testwelcome === '1';
-  if(!setup && !test && Date.now()-lastRun < 60000) return res.status(200).json({ok:true,skipped:'cooldown'});
+  const diag = req.query?.diag === '1';
+  if(!setup && !test && !diag && Date.now()-lastRun < 60000) return res.status(200).json({ok:true,skipped:'cooldown'});
   lastRun = Date.now();
   try{
-    const result = test ? await testWelcome(req.query?.user) : setup ? await setupAll() : await poll();
+    const result = diag ? await diagRoles() : test ? await testWelcome(req.query?.user) : setup ? await setupAll() : await poll();
     return res.status(200).json({ok:true, setup, result});
   }catch(e){ return res.status(500).json({ok:false,error:String(e.message||e)}); }
 }
