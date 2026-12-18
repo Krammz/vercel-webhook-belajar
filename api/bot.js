@@ -47,6 +47,7 @@
 
 import { InteractionResponseType, InteractionType, verifyKey } from 'discord-interactions';
 import { handleBypasswb } from './bypasswb.js';
+import { grantPgs, setupAll } from '../lib/discord-features.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -69,6 +70,15 @@ export default async function handler(req, res) {
 
   if (body.type === InteractionType.PING) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
+  }
+
+  if (body.type === InteractionType.MESSAGE_COMPONENT) {
+    if (body.data?.custom_id === 'take_role_pgs') {
+      const uid = body.member?.user?.id || body.user?.id || '';
+      const ok = uid ? await grantPgs(uid).catch(()=>false) : false;
+      return res.status(200).json({type:InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data:{content: ok ? '✅ Role **PGS** sudah dikasih. Selamat datang!' : 'Gagal kasih role PGS, coba lagi nanti.', flags:64}});
+    }
   }
 
   if (body.type === InteractionType.APPLICATION_COMMAND) {
@@ -298,6 +308,18 @@ export default async function handler(req, res) {
       }
       const pratinjau = teksInput.slice(0, 200);
       return reply(`Teks id 9 sudah diubah.${pratinjau.length < teksInput.length ? ' (pratinjau 200 karakter pertama)' : ''}\n${pratinjau}`);
+    }
+
+    if (command === 'setupkrammz') {
+      const guildId = body.guild_id || '';
+      const userId = body.member?.user?.id || body.user?.id || '';
+      const reply = (content) => res.status(200).json({type:InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,data:{content,flags:64}});
+      const guildRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}`, {headers:{Authorization:`Bot ${process.env.DISCORD_BOT_TOKEN||''}`}});
+      if (!guildRes.ok) return reply('Tidak bisa verifikasi owner.');
+      const guild = await guildRes.json();
+      if (userId !== guild.owner_id) return reply('Khusus owner server.');
+      const out = await setupAll().catch(e=>({error:String(e.message||e)}));
+      return reply('Setup krammzbot selesai: ' + JSON.stringify(out));
     }
 
     if (command === 'bypasswb') {
