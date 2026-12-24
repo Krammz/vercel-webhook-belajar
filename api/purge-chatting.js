@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   const started = Date.now();
   try {
     const chans = await dj(`/guilds/${GUILD_ID}/channels`);
-    const chan = chans.find(c => (c.type === 0 || c.type === 5) && (c.name.toLowerCase().includes('chatan') || c.name.toLowerCase().includes('chatting')));
+    const chan = chans.find(c => (c.type === 0 || c.type === 5) && (c.name.toLowerCase().includes('ngober') || c.name.toLowerCase().includes('chatan') || c.name.toLowerCase().includes('chatting')));
     if (!chan) return res.status(404).json({ ok: false, error: 'channel chatting tidak ketemu', channels: chans.map(c => c.name) });
     let deleted = 0, bulkRounds = 0, singleRounds = 0;
     while (Date.now() - started < 50000) {
