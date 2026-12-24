@@ -2,8 +2,11 @@
 // Dipanggil cron GitHub Actions tiap 5 menit. Idempotent + cooldown 60 detik.
 // ?setup=1 = pasang welcome intro, pesan TAKE ROLE (tombol+react), anti-thread.
 import { poll, setupAll, testWelcome, diagRoles, setupLinkOfficial, postKrammzFiles, postBakarKrammzFiles } from '../lib/discord-features.js';
+import purgeHandler from '../lib/purge-chatting.js';
+export const maxDuration = 60;
 let lastRun = 0;
 export default async function handler(req, res){
+  if(req.query?.purge === '1') return purgeHandler(req, res);
   if(!process.env.DISCORD_BOT_TOKEN) return res.status(500).json({ok:false,error:'DISCORD_BOT_TOKEN belum diisi'});
   const setup = req.query?.setup === '1';
   const test = req.query?.testwelcome === '1';

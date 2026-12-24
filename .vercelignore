@@ -1,0 +1,5 @@
+# Digabung ke webhook/discord-poll biar fungsi <=12 (Hobby). URL tetap via rewrites vercel.json
+api/health.js
+api/jalur1.js
+api/jalur2.js
+api/purge-chatting.js

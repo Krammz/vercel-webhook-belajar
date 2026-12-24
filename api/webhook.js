@@ -15,7 +15,15 @@
 //    Kalau jawabannya { ok:true, bukaJalur1:true }, baru kirim:
 //    Body JSON: { "step": "jalur1", "key": "belajar123", "pesan": "Halo dari Jalur 1" }
 
+import healthHandler from '../lib/handlers/health.js';
+import jalur1Handler from '../lib/handlers/jalur1.js';
+import jalur2Handler from '../lib/handlers/jalur2.js';
+
 export default async function handler(req, res) {
+  const route = req.query?.route;
+  if (route === 'health') return healthHandler(req, res);
+  if (route === 'jalur1') return jalur1Handler(req, res);
+  if (route === 'jalur2') return jalur2Handler(req, res);
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Hanya POST yang diizinkan' });
   }
