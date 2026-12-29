@@ -47,7 +47,7 @@
 
 import { InteractionResponseType, InteractionType, verifyKey } from 'discord-interactions';
 import { handleBypasswb } from './bypasswb.js';
-import { grantPgs, setupAll } from '../lib/discord-features.js';
+import { grantPgs, setupAll, createTicket } from '../lib/discord-features.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -73,6 +73,15 @@ export default async function handler(req, res) {
   }
 
   if (body.type === InteractionType.MESSAGE_COMPONENT) {
+    if (body.data?.custom_id === 'create_ticket') {
+      const user = body.member?.user || body.user || {};
+      const t = user.id ? await createTicket(user).catch(e=>({ok:false,status:0,message:String(e.message||e)})) : {ok:false,status:0};
+      const content = t.ok
+        ? (t.existing ? `🎫 Kamu sudah punya ticket terbuka: <#${t.channelId}>` : `🎫 Ticket kamu sudah dibuat: <#${t.channelId}>`)
+        : `Gagal buat ticket (Discord ${t.status||'?'}${t.message ? ': '+t.message : ''}). Kasih tahu owner ya.`;
+      return res.status(200).json({type:InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data:{content, flags:64}});
+    }
     if (body.data?.custom_id === 'take_role_pgs') {
       const uid = body.member?.user?.id || body.user?.id || '';
       const g = uid ? await grantPgs(uid).catch(e=>({ok:false,status:0,message:String(e.message||e)})) : {ok:false,status:0};
