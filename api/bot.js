@@ -47,7 +47,10 @@
 
 import { InteractionResponseType, InteractionType, verifyKey } from 'discord-interactions';
 import { handleBypasswb } from './bypasswb.js';
-import { grantPgs, setupAll, createTicket } from '../lib/discord-features.js';
+import { grantPgs, setupAll, createTicket, handleUploadCommand } from '../lib/discord-features.js';
+import { waitUntil } from '@vercel/functions';
+
+export const maxDuration = 60;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -332,6 +335,38 @@ export default async function handler(req, res) {
       if (userId !== guild.owner_id) return reply('Khusus owner server.');
       const out = await setupAll().catch(e=>({error:String(e.message||e)}));
       return reply('Setup krammzbot selesai: ' + JSON.stringify(out));
+    }
+
+    if (command === 'upload') {
+      // /upload KHUSUS dua akun Krammz (cek ID di handleUploadCommand).
+      // Balas DEFERRED ephemeral dulu (batas 3 detik Discord), posting ke
+      // krammz-files di latar lewat waitUntil (upload foto/video bisa lama),
+      // lalu edit balasan ephemeral jadi konfirmasi + link pesan.
+      const applicationId = body.application_id || '';
+      const token = body.token || '';
+      res.status(200).json({
+        type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { flags: 64 }
+      });
+      const work = (async () => {
+        let content;
+        try {
+          const out = await handleUploadCommand(body);
+          content = out.content;
+        } catch (e) {
+          content = `Gagal posting /upload: ${String(e.message || e).slice(0, 300)}`;
+        }
+        try {
+          await fetch(`https://discord.com/api/v10/webhooks/${applicationId}/${token}/messages/@original`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content, flags: 64 })
+          });
+        } catch (_) { /* interaction kedaluwarsa, tidak ada lagi yang bisa dilakukan */ }
+      })();
+      try { waitUntil(work); } catch (_) { /* bukan di Vercel, lanjut saja */ }
+      await work;
+      return;
     }
 
     if (command === 'bypasswb') {
